@@ -1,0 +1,8 @@
+{
+  "dependencies": [
+    "."
+  ],
+  "graphs": {
+    "medical_consultation": "backend.app.graph:graph"
+  }
+}
