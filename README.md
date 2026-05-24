@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Clinic App
 
 Rapport d'etat d'avancement du projet "Systeme multi-agents medical avec LangGraph".
@@ -33,34 +32,36 @@ Important :
 - `FastAPI`
 - `Streamlit`
 - `MCP`
+- `OpenAI API`
 - `pytest`
 
 ## 3. Structure du projet
 
 ```text
 clinic-app/
-├── backend/
-│   └── app/
-│       ├── api.py
-│       ├── graph.py
-│       ├── schemas.py
-│       ├── state.py
-│       └── tools/
-│           ├── care_tool.py
-│           ├── mcp_client.py
-│           └── patient_tool.py
-├── frontend/
-│   └── streamlit_app.py
-├── mcp_server/
-│   └── server.py
-├── tests/
-│   ├── test_api_workflow.py
-│   └── test_smoke.py
-├── docs/
-│   └── RESUME_CAHIER_DES_CHARGES.md
-├── langgraph.json
-├── requirements.txt
-└── VERIFICATION_CAHIER_DES_CHARGES.md
+|-- backend/
+|   `-- app/
+|       |-- api.py
+|       |-- graph.py
+|       |-- llm.py
+|       |-- schemas.py
+|       |-- state.py
+|       `-- tools/
+|           |-- care_tool.py
+|           |-- mcp_client.py
+|           `-- patient_tool.py
+|-- frontend/
+|   `-- streamlit_app.py
+|-- mcp_server/
+|   `-- server.py
+|-- tests/
+|   |-- test_api_workflow.py
+|   `-- test_smoke.py
+|-- docs/
+|   `-- RESUME_CAHIER_DES_CHARGES.md
+|-- langgraph.json
+|-- requirements.txt
+`-- VERIFICATION_CAHIER_DES_CHARGES.md
 ```
 
 ## 4. Architecture fonctionnelle
@@ -111,6 +112,7 @@ START
 - frontend `Streamlit`
 - configuration `LangGraph Studio`
 - tests automatiques
+- compatibilite `OpenAI` directe pour la synthese et le rapport final
 
 ### Endpoints disponibles
 
@@ -174,7 +176,29 @@ Le workflow complet a ete verifie manuellement dans le frontend :
 - affichage du rapport final
 - statut final `completed`
 
-## 7. Lancer le projet
+## 7. Configuration OpenAI optionnelle
+
+Le projet fonctionne sans cle OpenAI grace a une logique deterministe de secours.
+
+Si `OPENAI_API_KEY` est definie, OpenAI est utilise pour :
+
+- la synthese clinique preliminaire
+- le rapport final structure
+
+Le reste du cahier des charges ne change pas :
+
+- les 5 questions restent gerees via un tool
+- la recommandation intermediaire reste geree via MCP
+- la validation medecin reste en Human-in-the-Loop
+
+Exemple de fichier `.env` :
+
+```env
+OPENAI_API_KEY=your_openai_api_key_here
+OPENAI_MODEL=gpt-4.1-mini
+```
+
+## 8. Lancer le projet
 
 ### Installation
 
@@ -214,7 +238,7 @@ streamlit run frontend/streamlit_app.py
 .venv\Scripts\langgraph dev
 ```
 
-## 8. Fichiers de suivi
+## 9. Fichiers de suivi
 
 Deux fichiers documentent deja l'analyse du projet :
 
@@ -225,28 +249,26 @@ Le premier sert de checklist de verification.
 
 Le second explique le lien entre le cahier des charges et le code, exigence par exigence.
 
-## 9. Limites actuelles
+## 10. Limites actuelles
 
 Le projet est fonctionnel sur le coeur du cahier des charges, mais certaines limites restent presentes :
 
-- la logique est majoritairement deterministe
-- aucun vrai fournisseur LLM n'est encore branche
+- la logique garde un fallback deterministe
 - l'outil MCP dispose d'un fallback local si l'appel echoue
 - la persistance est locale et en memoire pour l'API
+- OpenAI n'est active que si une cle API valide est configuree
 
-## 10. Evolutions possibles
+## 11. Evolutions possibles
 
 Pistes d'amelioration futures :
 
-- ajout d'une integration `OpenAI` ou `Azure OpenAI`
-- generation LLM de la synthese clinique
-- generation LLM du rapport final
+- enrichir davantage le `Diagnostic Agent` avec OpenAI
 - persistance base de donnees
 - export PDF du rapport
 - historique des consultations
 - conteneurisation `Docker`
 
-## 11. Conclusion
+## 12. Conclusion
 
 Le projet est a un stade d'avancement solide et couvre le noyau fonctionnel demande :
 
@@ -256,8 +278,6 @@ Le projet est a un stade d'avancement solide et couvre le noyau fonctionnel dema
 - outil MCP
 - Human-in-the-Loop
 - test dans LangGraph Studio
+- compatibilite OpenAI directe pour renforcer l'alignement avec l'exigence LLM
 
 En l'etat, le projet constitue une base complete, executable et demonstrable pour la remise de l'etat d'avancement.
-=======
-# hospital-app
->>>>>>> 944d8fff2507791d13f293b37a94e0e3961e3ca0

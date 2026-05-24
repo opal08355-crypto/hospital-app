@@ -7,6 +7,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
+from .llm import MedicalLLMClient
 from .state import MedicalState
 from .tools.care_tool import has_red_flag_signal, has_positive_keyword
 from .tools.mcp_client import CareMCPClient
@@ -14,6 +15,7 @@ from .tools.patient_tool import QUESTION_BANK, get_next_question
 
 
 care_client = CareMCPClient()
+medical_llm = MedicalLLMClient()
 memory = MemorySaver()
 
 
@@ -45,7 +47,7 @@ def _build_clinical_evidence_text(state: MedicalState) -> str:
     return f"{state.get('patient_context', '')} {' '.join(state.get('patient_answers', []))}".strip()
 
 
-def _build_summary(state: MedicalState) -> str:
+def _build_summary_fallback(state: MedicalState) -> str:
     risk_level = _detect_risk_level(_build_clinical_evidence_text(state))
     qa_pairs = []
     for index, question in enumerate(state.get("asked_questions", [])):
@@ -65,7 +67,18 @@ def _build_summary(state: MedicalState) -> str:
     )
 
 
-def _build_final_report(state: MedicalState) -> str:
+def _build_summary(state: MedicalState) -> str:
+    fallback_summary = _build_summary_fallback(state)
+    llm_summary = medical_llm.generate_diagnostic_summary(
+        patient_context=state.get("patient_context", ""),
+        risk_level=_detect_risk_level(_build_clinical_evidence_text(state)),
+        asked_questions=list(state.get("asked_questions", [])),
+        patient_answers=list(state.get("patient_answers", [])),
+    )
+    return llm_summary or fallback_summary
+
+
+def _build_final_report_fallback(state: MedicalState) -> str:
     questions = state.get("asked_questions", [])
     answers = state.get("patient_answers", [])
     lines = []
@@ -83,6 +96,19 @@ def _build_final_report(state: MedicalState) -> str:
         f"Validation medecin / conduite a tenir\n{state.get('physician_treatment', '')}\n\n"
         "Avertissement\nCe systeme ne remplace pas une consultation medicale."
     )
+
+
+def _build_final_report(state: MedicalState) -> str:
+    fallback_report = _build_final_report_fallback(state)
+    llm_report = medical_llm.generate_final_report(
+        patient_context=state.get("patient_context", ""),
+        asked_questions=list(state.get("asked_questions", [])),
+        patient_answers=list(state.get("patient_answers", [])),
+        diagnostic_summary=state.get("diagnostic_summary", ""),
+        interim_care=state.get("interim_care", ""),
+        physician_treatment=state.get("physician_treatment", ""),
+    )
+    return llm_report or fallback_report
 
 
 def supervisor_node(state: MedicalState) -> MedicalState:
